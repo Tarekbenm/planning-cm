@@ -49,7 +49,7 @@ create table clients (
   telephone  text check (length(telephone) <= 20),
   email      text check (length(email) <= 150),
   adresse    text check (length(adresse) <= 200),
-  zone       text check (zone in ('Pau','Lons','Lescar','Billere','Tarbes','Autre')),
+  zone       text check (zone in ('Pau','Lons','Lescar','Billère','Tarbes','Autre')),
   cree_le    timestamptz not null default now()
 );
 
@@ -65,7 +65,7 @@ create table creneaux (
   id     bigint generated always as identity primary key,
   debut  timestamptz not null,
   fin    timestamptz not null,
-  zone   text check (zone in ('Pau','Lons','Lescar','Billere','Tarbes','Autre')),
+  zone   text check (zone in ('Pau','Lons','Lescar','Billère','Tarbes','Autre')),
   statut text not null default 'libre' check (statut in ('libre','reserve','ferme')),
 
   constraint fin_apres_debut check (fin > debut),
@@ -89,7 +89,7 @@ create table reservations (
   creneau_id    bigint not null references creneaux(id),
   client_id     bigint not null references clients(id),
   prestation_id bigint not null references prestations(id),
-  zone          text check (zone in ('Pau','Lons','Lescar','Billere','Tarbes','Autre')),
+  zone          text check (zone in ('Pau','Lons','Lescar','Billère','Tarbes','Autre')),
   note_client   text check (length(note_client) <= 2000),
   resume_ia     text,    -- rempli au jour 3 par le resume IA
   statut        text not null default 'confirmee'
