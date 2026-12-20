@@ -92,6 +92,20 @@ creneaux = (
 if not creneaux:
     st.info("Aucun créneau à venir.")
 
+# Details des rendez-vous confirmes, en une seule requete
+ids_reserves = [c["id"] for c in creneaux if c["statut"] == "reserve"]
+details = {}
+if ids_reserves:
+    resas = (
+        sb.table("reservations")
+        .select("creneau_id, note_client, zone, clients(nom, entreprise, telephone, email), prestations(nom)")
+        .in_("creneau_id", ids_reserves)
+        .eq("statut", "confirmee")
+        .execute()
+        .data
+    )
+    details = {r["creneau_id"]: r for r in resas}
+
 for c in creneaux:
     debut = datetime.fromisoformat(c["debut"]).astimezone(PARIS)
     fin = datetime.fromisoformat(c["fin"]).astimezone(PARIS)
@@ -102,6 +116,20 @@ for c in creneaux:
     col_info, col_statut, col_action = st.columns([4, 1.3, 1.7])
     col_info.markdown(libelle)
     col_statut.write(STATUTS[c["statut"]])
+
+    r = details.get(c["id"])
+    if r:
+        client = r["clients"] or {}
+        with st.expander(f"Rendez-vous : {client.get('entreprise') or client.get('nom', '')}"):
+            st.write(f"**Prestation** : {r['prestations']['nom']}")
+            st.write(f"**Client** : {client.get('nom', '')}"
+                     + (f" ({client['entreprise']})" if client.get("entreprise") else ""))
+            st.write(f"**Téléphone** : {client.get('telephone', '')}")
+            if client.get("email"):
+                st.write(f"**Email** : {client['email']}")
+            if r.get("zone"):
+                st.write(f"**Zone** : {r['zone']}")
+            st.write(f"**Son projet** : {r['note_client'] or '(pas de note)'}")
 
     try:
         if c["statut"] == "libre":
