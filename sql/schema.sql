@@ -225,3 +225,24 @@ $$;
 
 revoke all on function reserver_creneau(bigint, bigint, text, text, text, text, text, text) from public;
 grant execute on function reserver_creneau(bigint, bigint, text, text, text, text, text, text) to anon, authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 9. Droits d'acces explicites a l'API (moindre privilege)
+--    Le projet Supabase n'expose aucune table automatiquement :
+--    on autorise ici, une par une, ce dont l'application a besoin.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+-- Public : lecture des prestations et des creneaux (filtree par les regles RLS ci-dessus)
+grant select on prestations, creneaux to anon;
+
+-- CM connectee : gestion complete
+grant select, insert, update, delete
+  on parametres, prestations, clients, creneaux, reservations, factures, lignes_facture
+  to authenticated;
+grant select on factures_totaux to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+revoke all on function prochain_numero_facture() from public;
+grant execute on function prochain_numero_facture() to authenticated;
