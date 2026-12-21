@@ -33,8 +33,6 @@ Pour chaque rendez-vous, l'IA lit la demande du client et produit une fiche cour
 ce que veut le client, ce qu'il faut préparer, et au plus trois questions pratiques
 pour le jour du tournage. Les consignes ont été ajustées à partir des retours de l'utilisatrice.
 
-![Fiche de préparation générée par l'IA](docs/fiche-ia.png)
-
 ## Architecture
 
 ```
