@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from connexion import get_client
+from ui import entete
 
 PARIS = ZoneInfo("Europe/Paris")
 ZONES = ["Pau", "Lons", "Lescar", "Billère", "Tarbes", "Autre"]
@@ -34,11 +35,11 @@ sb = get_client()
 
 # ---------------------------------------------------------------- Connexion
 if "user_email" not in st.session_state:
-    st.title("Espace CM")
+    entete("Espace CM", taille_logo=90)
     with st.form("connexion"):
         email = st.text_input("Email")
         mot_de_passe = st.text_input("Mot de passe", type="password")
-        valider = st.form_submit_button("Se connecter")
+        valider = st.form_submit_button("Se connecter", type="primary")
     if valider:
         try:
             res = sb.auth.sign_in_with_password({"email": email, "password": mot_de_passe})
@@ -50,9 +51,8 @@ if "user_email" not in st.session_state:
 
 
 # ---------------------------------------------------------------- En-tete
-col_titre, col_deco = st.columns([3, 1])
-col_titre.title("Mes créneaux")
-if col_deco.button("Se déconnecter"):
+entete("Mes créneaux", taille_logo=70)
+if st.button("Se déconnecter"):
     sb.auth.sign_out()
     st.session_state.clear()
     st.rerun()
@@ -65,13 +65,14 @@ with st.form("ajout", clear_on_submit=True):
     c1, c2 = st.columns(2)
     heure_debut = c1.time_input("Début", time(9, 0), step=1800)
     heure_fin = c2.time_input("Fin", time(13, 0), step=1800)
-    zone = st.selectbox("Zone", ZONES)
-    if st.form_submit_button("Ajouter le créneau"):
+    zone = st.selectbox("Zone", ["Toutes zones"] + ZONES)
+    if st.form_submit_button("Ajouter le créneau", type="primary"):
         debut = datetime.combine(jour, heure_debut, tzinfo=PARIS)
         fin = datetime.combine(jour, heure_fin, tzinfo=PARIS)
         try:
             sb.table("creneaux").insert(
-                {"debut": debut.isoformat(), "fin": fin.isoformat(), "zone": zone}
+                {"debut": debut.isoformat(), "fin": fin.isoformat(),
+                 "zone": None if zone == "Toutes zones" else zone}
             ).execute()
             st.success("Créneau ajouté.")
         except Exception as exc:

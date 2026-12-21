@@ -1,0 +1,11 @@
+# Charte graphique Quoi de neuf Pau (couleurs tirees du logo)
+[theme]
+base = "light"
+primaryColor = "#C8408A"              # rose fuchsia : boutons, liens, elements actifs
+backgroundColor = "#FBEEE5"           # creme : fond de page
+secondaryBackgroundColor = "#F8DDEB"  # rose tres clair : champs et encadres
+textColor = "#3B2A33"                 # brun tres fonce : texte lisible
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"               # cache le menu developpeur aux visiteurs

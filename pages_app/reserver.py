@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from connexion import get_client
+from ui import entete
 
 PARIS = ZoneInfo("Europe/Paris")
 ZONES = ["Pau", "Lons", "Lescar", "Billère", "Tarbes", "Autre"]
@@ -13,7 +14,7 @@ JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"
 
 sb = get_client()
 
-st.title("Réserver un tournage")
+entete("Réserver un tournage")
 
 # Ecran de confirmation apres une reservation reussie
 if "confirmation" in st.session_state:
