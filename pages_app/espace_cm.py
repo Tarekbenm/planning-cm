@@ -6,6 +6,7 @@ import streamlit as st
 
 from connexion import get_client
 from ui import entete
+from ia import preparer_fiche
 
 PARIS = ZoneInfo("Europe/Paris")
 ZONES = ["Pau", "Lons", "Lescar", "Billère", "Tarbes", "Autre"]
@@ -99,7 +100,7 @@ details = {}
 if ids_reserves:
     resas = (
         sb.table("reservations")
-        .select("creneau_id, note_client, zone, clients(nom, entreprise, telephone, email), prestations(nom)")
+        .select("id, creneau_id, note_client, resume_ia, zone, clients(nom, entreprise, telephone, email), prestations(nom)")
         .in_("creneau_id", ids_reserves)
         .eq("statut", "confirmee")
         .execute()
@@ -121,7 +122,8 @@ for c in creneaux:
     r = details.get(c["id"])
     if r:
         client = r["clients"] or {}
-        with st.expander(f"Rendez-vous : {client.get('entreprise') or client.get('nom', '')}"):
+        ouvert = st.session_state.get("rdv_ouvert") == r["id"]
+        with st.expander(f"Rendez-vous : {client.get('entreprise') or client.get('nom', '')}", expanded=ouvert):
             st.write(f"**Prestation** : {r['prestations']['nom']}")
             st.write(f"**Client** : {client.get('nom', '')}"
                      + (f" ({client['entreprise']})" if client.get("entreprise") else ""))
@@ -131,6 +133,31 @@ for c in creneaux:
             if r.get("zone"):
                 st.write(f"**Zone** : {r['zone']}")
             st.write(f"**Son projet** : {r['note_client'] or '(pas de note)'}")
+
+            # Fiche de preparation par l'IA
+            if r.get("resume_ia"):
+                st.markdown("---")
+                st.markdown("**Fiche de préparation (IA)**")
+                st.markdown(r["resume_ia"])
+            if r["note_client"]:
+                libelle_bouton = "Refaire la fiche" if r.get("resume_ia") else "Préparer avec l'IA"
+                if st.button(libelle_bouton, key=f"ia-{r['id']}", type="primary"):
+                    st.session_state.rdv_ouvert = r["id"]  # garder ce rendez-vous ouvert
+                    with st.spinner("Claude prépare la fiche..."):
+                        try:
+                            fiche = preparer_fiche(r["prestations"]["nom"], r["note_client"])
+                        except Exception as exc:
+                            print(f"[IA] Erreur lors de l'appel a Claude : {exc!r}")  # visible dans le terminal
+                            st.error("L'IA n'a pas pu préparer la fiche. Réessaie dans un instant.")
+                        else:
+                            try:
+                                sb.table("reservations").update({"resume_ia": fiche}).eq("id", r["id"]).execute()
+                            except Exception as exc:
+                                print(f"[IA] Erreur d'enregistrement de la fiche : {exc!r}")
+                                st.error("La fiche a été créée mais n'a pas pu être enregistrée.")
+                                st.markdown(fiche)
+                            else:
+                                st.rerun()
 
     try:
         if c["statut"] == "libre":

@@ -235,7 +235,9 @@ grant execute on function reserver_creneau(bigint, bigint, text, text, text, tex
 grant usage on schema public to anon, authenticated;
 
 -- Public : lecture des prestations et des creneaux (filtree par les regles RLS ci-dessus)
-grant select on prestations, creneaux to anon;
+grant select on creneaux to anon;
+-- Prestations : le public voit le nom et la duree, JAMAIS le prix
+grant select (id, nom, duree_minutes, actif, reservable_en_ligne) on prestations to anon;
 
 -- CM connectee : gestion complete
 grant select, insert, update, delete
